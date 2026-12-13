@@ -1,0 +1,84 @@
+-- =====================================================================
+-- F09.5f — pg_net hardening: HALLAZGO Y DECISIÓN (migración SOLO-DOCUMENTAL)
+-- =====================================================================
+-- Esta migración NO ejecuta SQL. Documenta, en el historial de migraciones, por
+-- qué el REVOKE de la superficie net.* a anon/authenticated (hallazgo BAJO de
+-- F09.6 §9.1, "SSRF latente") NO se puede aplicar como migración en Supabase, y
+-- cuál es el control efectivo que SÍ se adopta. Investigación read-only +
+-- verificación contra el stack local (pg_net 0.20.0), 2026-06-30.
+--
+-- ─────────────────────────────────────────────────────────────────────
+-- EL HALLAZGO (F09.6 §9.1)
+-- ─────────────────────────────────────────────────────────────────────
+-- Al reponer pg_net (F09.1), Supabase dejó sus grants por defecto: net.http_post
+-- y net.http_get son EJECUTABLES por anon/authenticated, con USAGE sobre el schema
+-- `net`. Latente: un cliente con la anon key podría, en teoría, forzar a la base a
+-- hacer HTTP saliente arbitrario (SSRF). Además, TODA la superficie de pg_net
+-- (http_delete, worker_restart, http_collect_response, wake, etc.) tiene proacl
+-- NULL = EXECUTE a PUBLIC, así que anon/authenticated también la alcanzan.
+--
+-- ─────────────────────────────────────────────────────────────────────
+-- POR QUÉ NO HAY MIGRACIÓN QUE LO REVOQUE (dos bloqueos independientes)
+-- ─────────────────────────────────────────────────────────────────────
+-- BLOQUEO 1 — Autoridad. `supabase db reset` (y `db push` en hosted) aplican las
+--   migraciones como el rol `postgres` (verificado: los objetos de F09 son owned
+--   by postgres; el diagnóstico del reset logueó session_user=postgres,
+--   current_user=postgres, is_super=f). Pero `net.*` y el schema `net` son OWNED BY
+--   `supabase_admin`, y postgres NO es superusuario, NO es miembro de supabase_admin
+--   y NO puede `SET ROLE supabase_admin`. Un REVOKE corrido como postgres hace
+--   no-op silencioso:
+--       WARNING: no privileges could be revoked for "http_post" / "http_get" / "net"
+--   → quedaría una "migración de seguridad" que loguea WARNING y NO cambia nada
+--     (falsa sensación de seguridad). Se espera el mismo no-op en prod hosted
+--     (rol postgres) — ÍTEM A VERIFICAR en el runbook del smoke de prod.
+--
+-- BLOQUEO 2 — PUBLIC. Aun aplicado por un superusuario (probado localmente como
+--   supabase_admin):
+--     · REVOKE EXECUTE de http_post/http_get a anon/authenticated → FUNCIONA
+--       (anon: "permission denied for function http_post"). En esas dos, Supabase
+--       ya había hecho REVOKE ALL FROM PUBLIC, así que sacar el grant directo basta.
+--     · REVOKE USAGE ON SCHEMA net FROM anon/authenticated → INEFECTIVO: el schema
+--       `net` tiene USAGE concedido a PUBLIC (nspacl: `=U`), así que anon/authenticated
+--       conservan USAGE vía PUBLIC (has_schema_privilege seguía en t) y todavía
+--       podían invocar http_delete y worker_restart.
+--     · Cerrar http_delete/worker para anon exigiría REVOKE ... FROM PUBLIC, que
+--       TAMBIÉN se los saca a postgres/service_role (los heredan solo vía PUBLIC) →
+--       prohibido por la regla "no tocar postgres/service_role".
+--
+-- NO DURABLE. El event trigger `issue_pg_net_access` → extensions.grant_pg_net_access()
+--   RE-OTORGA USAGE + EXECUTE de http_post/http_get a anon/authenticated cada vez que
+--   un DDL toca la extensión pg_net (CREATE EXTENSION / ALTER EXTENSION pg_net UPDATE;
+--   guardado por ext.extname='pg_net'). Un upgrade de pg_net en remoto re-abriría la
+--   superficie aunque se hubiera revocado out-of-band.
+--
+-- ─────────────────────────────────────────────────────────────────────
+-- RIESGO REAL: LATENTE (coincide con la severidad BAJA de §9.1)
+-- ─────────────────────────────────────────────────────────────────────
+-- `net` NO es un schema expuesto por PostgREST (sin override [api].schemas; el
+-- default es public/graphql_public) y NINGUNA función SECURITY INVOKER (ni en
+-- schema expuesto) llama a net.* → anon/authenticated NO pueden alcanzar net.*
+-- por la Data API. El único caller real es public.push_dispatch_notifications()
+-- (SECURITY DEFINER, owner postgres, REVOCADA de anon/authenticated) + el cron,
+-- que corren como postgres y NO se ven afectados por nada de lo anterior.
+--
+-- NO-REGRESIÓN (verificada): con el REVOKE aplicado como supabase_admin, `postgres`
+--   siguió ejecutando net.http_post (request_id devuelto) y net._http_response
+--   registró el push al despachador → el chain de F09 queda intacto.
+--
+-- ─────────────────────────────────────────────────────────────────────
+-- DECISIÓN / CONTROL EFECTIVO ADOPTADO
+-- ─────────────────────────────────────────────────────────────────────
+-- 1) Riesgo residual ACEPTADO: los grants de net.* a anon/authenticated son un
+--    default administrado por la plataforma (re-aplicado por el event trigger), no
+--    revocable por migración, y no alcanzable vía Data API. Documentado en F09.6 §9.1.
+-- 2) Control que SÍ está en nuestras manos y se mantiene como regla del repo:
+--    NINGUNA función que llame a net.* puede ser SECURITY INVOKER ni vivir en un
+--    schema expuesto; SIEMPRE SECURITY DEFINER owned by postgres (como hoy:
+--    push_dispatch_notifications). Eso es lo que realmente neutraliza el vector.
+-- 3) Si alguna vez se quiere el hard-revoke: aplicarlo out-of-band como supabase_admin
+--    (solo cierra http_post/http_get; no durable; en hosted requiere a Supabase
+--    Support porque el usuario no tiene supabase_admin). No se considera necesario
+--    dado el riesgo latente.
+--
+-- Idempotente / inerte: archivo solo-comentarios; el reset lo aplica como no-op.
+-- =====================================================================

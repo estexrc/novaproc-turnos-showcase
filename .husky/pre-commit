@@ -1,0 +1,9 @@
+#!/usr/bin/env sh
+npm run build:emails
+# Stagea TODOS los archivos generados por build:emails, por patron de salida.
+# Sin listas explicitas: se desactualizan al agregar plantillas nuevas
+# (las 6 de dispatch-notifications quedaron afuera desde F09).
+# Sin `|| true`: si build:emails no produjo un archivo esperado, el commit debe fallar.
+git add emails/dist/
+git add supabase/functions/*/email-template*.html
+git add supabase/functions/*/email-template*.ts

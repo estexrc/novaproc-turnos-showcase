@@ -1,0 +1,52 @@
+[functions.send-recovery-email]
+verify_jwt = false
+
+[functions.resend-webhook]
+verify_jwt = false
+
+# F09.5a — despachador del patrón outbox (lee la cola, manda los mails). Sin JWT:
+# la auth la hace la función con un secreto propio en header (x-dispatch-secret,
+# comparado en tiempo constante contra DISPATCH_SECRET). Lo invocan el trigger
+# pg_net (F09.5c) y el cron (F09.5e), no un usuario. DISPATCH_SECRET se carga en
+# Edge Function Secrets en el deploy.
+[functions.dispatch-notifications]
+verify_jwt = false
+
+# F07.5 — health check público para Better Stack (ping cada ~3 min). Sin JWT:
+# es un endpoint anónimo que verifica que app + DB responden.
+[functions.health]
+verify_jwt = false
+
+# F07.6 — webhooks de Sentry (/sentry) y Better Stack (/betterstack) reformateados
+# a Telegram. Sin JWT: la auth la hace cada ruta (HMAC / secret en query).
+[functions.alerts-webhook]
+verify_jwt = false
+
+# ─────────────────────────────────────────────────────────────────────────────
+# SL.7 (fase 1) — captcha + confirmación de email ENCENDIDOS en LOCAL para prueba
+# manual. Claves de PRUEBA de Cloudflare (no secrets reales). Tomar la config con
+# `supabase stop && supabase start`. REVERTIR antes de mergear si no se quiere
+# dejar el captcha/confirmación ON por defecto en local (ver SL7-smoke-instrucciones.md).
+# ─────────────────────────────────────────────────────────────────────────────
+[auth]
+# Necesario para que los links de confirmación/recovery del mail apunten al dev server
+# (Vite corre en :5173). Si tu dev corre en otro puerto, ajustá estas dos líneas.
+site_url = "http://localhost:5173"
+additional_redirect_urls = ["http://localhost:5173", "http://localhost:5173/reset-password"]
+
+[auth.email]
+# Enciende la confirmación de email. En LOCAL los mails se capturan en Mailpit
+# (http://127.0.0.1:54324), no se envían de verdad.
+enable_confirmations = true
+
+# Plantilla "Confirm signup" en español/marca. HTML compilado por
+# emails/build.mjs desde emails/templates/ConfirmSignup.jsx (entrada dist-only).
+# Usa Go template {{ .ConfirmationURL }} (nativo de GoTrue), no renderTemplate.
+[auth.email.template.confirmation]
+subject = "Confirmá tu cuenta en NovaProc"
+content_path = "./emails/dist/confirm-signup.html"
+
+[auth.captcha]
+enabled = true
+provider = "turnstile"
+secret = "1x0000000000000000000000000000000AA"   # test secret Cloudflare (siempre pasa) — SOLO local

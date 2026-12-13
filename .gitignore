@@ -1,0 +1,83 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+!emails/dist/
+.env
+.env.local.disabled
+.env.test
+.env.local.disabled
+dist-ssr
+*.local
+
+# emails workspace
+emails/node_modules/
+emails/.email-dev/
+
+# Context docs (contienen info sensible: RLS, bugs explotables, TODOs de seguridad)
+.context/
+.claude/context/
+skills/*
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Deno (generado automáticamente por IDEs con extensión Deno)
+deno.lock
+emails/.build-tmp/
+backup_pre_F01.sql 
+seed_auth_users.sql 
+supabase/.temp/**
+supabase/.temp/.claude/
+playwright-report/
+playwright/
+supabase/.branches/
+test-results/
+.claude/*
+!.claude/skills/
+!.claude/skills/**
+supabase/snippets/
+
+# Screenshots generados por smoke tests / Playwright
+screenshots-*/
+tests/*.png
+
+# F04 — credenciales seed locales
+scripts/.local/
+
+# F10 relleno — run-log de la corrida (bookkeeping local, no se commitea)
+docs/guias/_relleno-run-log.md
+
+# Skills de herramientas AI (uso local, no compartidas)
+.github/skills/
+
+# F-RLS-PATIENT-SCOPING — scripts de audit con credenciales locales
+docs/features/closed/F-RLS-PATIENT-SCOPING/audit/scripts/
+
+# F04-PROD — backups generados por backup-remote.mjs
+backups/
+
+# F-PERF-AUDIT — specs e2e WIP (siembra hardcodeada, se parametrizan en F15)
+tests/e2e/perf-roles.spec.js
+tests/e2e/perf-scale.spec.js
+tests/e2e/perf5-routes.spec.js
+tests/e2e/perf6-cleanup.spec.js
+tests/e2e/turnos-perf.spec.js
+tests/e2e/dashboard-perf.spec.js
+tests/e2e/perf-prod-smoke.cdp.mjs
+playwright.prod-smoke.config.js

@@ -1,0 +1,15 @@
+# CHANGELOG — `docs/guias/`
+
+> Historial de la documentación de onboarding, por fecha y por feature.
+
+- **2026-07-24 · Cierre doble F-LEGAL-PAGES / T-NAMING-TURNOS · T-NAMING-TURNOS unificó el nombre de producto a "NovaProc Turnos" en sidebar y pantalla de login — las 7 piezas cuyas capturas muestran esas superficies pasan a ⚠️ desactualizada: `acceso`, `inicio-dashboard`, `agenda-turnos`, `pacientes`, `historia-clinica`, `config-clinica`, `staff` (sumado a la razón previa ya registrada de `config-clinica`). `portal-paciente` queda sin cambios (su navbar no muestra el nombre del producto). No se recapturan imágenes ahora — se acumulan con **T-SEED-COSMETICO** (datos de seed presentables) y **F10.8** (completar capturas de onboarding), ambas ya pendientes en `docs/ROADMAP.md`. F-LEGAL-PAGES no tiene pieza propia — las 4 rutas `/legal/*` son nuevas y públicas, sin contenido redactado todavía (Fase 3 del corpus legal, post-abogado); no se agrega pieza hasta que haya texto real que documentar. Sin redacción de contenido en esta tarjeta (cierre documental). Ver `docs/HISTORIAL.md`.**
+- **2026-07-23 · F-AGENDA-CONTROL · Pieza `config-clinica` pasa de ✅ al día a ⚠️ desactualizada — la feature agregó el campo "Anticipación máxima de reserva (días)" a la ficha médica (AJ3, PR2/PR3) y una card nueva "Días no laborables" en Ajustes sin equivalente en el contenido redactado. Sin redacción nueva en esta tarjeta (cierre documental); pendiente para una pasada de contenido futura.**
+- **2026-07-07 · F-HCD-VERT.2c · Redactada la pieza `historia-clinica-nutricion` (NU1–NU5) a v1.0: pestaña Nutrición (propia/primera para el profesional de Nutrición, solo lectura/al final para el resto), curva de evolución, historial de mediciones, carga y ventana de corrección del mismo día. Capturas pendientes (📷 sin rellenar).**
+- **2026-06-30 · F10-enriquecimiento · Pasada de registro alto: 8 piezas a v1.1 con capturas de datos seed local (docs/guias/_assets/). Textos de UI verbatim rellenados. Pendientes: acceso AU5–AU8 (capturas, requieren sesión de invitado) y portal-paciente slot "elegir fecha". Agregada leyenda de colores en el calendario.**
+- **2026-06-30 · F10.7 · Redactadas las 5 guías de rol (paciente, recepcionista, medico, owner, admin) a v1.0, ensamblando las piezas. Agregados 3 flujos Nivel 2 (puesta-en-marcha, ciclo-turno, autogestion-paciente) en borrador v0.5, pendientes de validación en local.**
+- **2026-06-30 · F10.6 · Redactadas las piezas `inicio-dashboard` (DB1, DB3), `config-clinica` (AJ1–AJ7, PR1–PR5) y `staff` (US1–US7) a v1.0.**
+- **2026-06-30 · F10.5 · Redactada la pieza `historia-clinica` (HC1–HC13) a v1.0.**
+- **2026-06-30 · F10.4 · Redactadas las piezas `agenda-turnos` (CA1–CA10, TU1–TU11) y `pacientes` (PAC1–PAC9) a v1.0.**
+- **2026-06-30 · F10.3 · Redactada la pieza `portal-paciente` (PA1–PA20) a v1.0.**
+- **2026-06-30 · F10.2 · Redactada la pieza `acceso` (AU1–AU8) a v1.0, desde el §3 del audit.**
+- **2026-06-30 · F10.1 · Scaffold inicial de docs/guias (estructura, plantillas, esqueletos sembrados). Sin contenido de guías.**

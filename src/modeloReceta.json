@@ -1,0 +1,53 @@
+{
+    "header": {
+        "logo_obra_social": "avalain.png",
+        "fecha_receta": "23/04/2026",
+        "recetario_label": "Recetario Digital",
+        "recetario_barcode": "recetario_barcode.png",
+        "recetario_id": "2611366226220",
+        "nro_afiliado_label": "Afiliado Nro",
+        "nro_afiliado": "47440717",
+        "nro_afiliado_barcode": "nro_afiliado_barcode.png"
+    },
+    "body": {
+        "paciente": {
+            "obra_social": "Avalian",
+            "afiliado_nombre": "AUGUADRA, ESTEBAN",
+            "afiliado_dni": "35647877",
+            "afiliado_sexo": "M",
+            "afiliado_fecha_nacimiento": "30/11/1991",
+            "diagnostico": "Insulinorresistencia",
+            "plan": "AS204"
+        },
+        "medication_request": [
+            {
+                "nombre_comercial": "GLUCOPHAGE XR 750",
+                "laboratorio": "Elea",
+                "droga_generica": "metformina",
+                "presentacion": "750 mg",
+                "forma_farmaceutica": "comp.lib.prol.x30",
+                "cantidad_unidades": 1
+            }
+        ],
+        "medico": {
+            "nombre_completo": "GARCIA, GISELA PAOLA",
+            "refeps": "541031024719",
+            "matricula": "MPS 24669 (MEDICOS - SEGUNDA CIRCUNSCRIPCION, Colegio de Santa Fe)",
+            "profesion": "Médico",
+            "direccion_consultorio": "No indicada",
+            "timestamp_emision": "23/04/2026 11:10"
+        },
+        "validacion": {
+            "leyenda_validacion": "Esta receta debe validarse on-line ingresando el numero de receta o autorizacion"
+        }
+    },
+    "footer": {
+        "plataforma_logo": "novaproc.jpeg",
+        "firma_electronica_texto": "Firma Electrónica",
+        "firma_electronica_leyenda": "La firma electrónica sustituye legalmente a la firma ológrafa",
+        "firma_electronica_qr": "firma_electronica_qr.png",
+        "buscador_medicamentos": "Buscador Nacional de Medicamentos",
+        "buscador_nacional_url": "https://www.argentina.gob.ar/buscador-de-precios-de-medicamentos",
+        "resolucion_ministerial": "Esta receta fue creada por un emisor inscripto en el Registro de Recetarios Electronicos del Ministerio de Salud de la Nacion (Resolución RL-2024-91317760-APN-SSVEIYES#MS)"
+    }
+}

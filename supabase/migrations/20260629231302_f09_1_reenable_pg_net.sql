@@ -1,0 +1,39 @@
+-- =====================================================================
+-- F09.1 — Re-habilitar pg_net (extensión HTTP de Postgres)
+-- =====================================================================
+-- Repone la extensión pg_net que FDE_05 (20260604154353) había dropeado.
+--
+-- POR QUÉ SE DROPEÓ EN FDE_05 (cierra el "documentar la razón" que la
+-- feature doc de FDE_05 §4.3 dejó pendiente):
+--   El drop fue HIGIÉNICO, no técnico. pg_net aparecía solo en el stack
+--   local (leftover de la imagen Docker de Supabase), nunca estuvo en
+--   remote/prod y nunca estuvo cableada a ningún código. FDE_05 la dropeó
+--   para alinear local↔remote y eliminar drift. NO hubo veto técnico
+--   documentado: ni inestabilidad, ni problema de seguridad, ni falla de
+--   `supabase db reset`. Fue limpieza de un objeto inerte.
+--
+-- POR QUÉ SE REPONE EN F09 (decisión A del diseño, feature doc F09 §7):
+--   F09 es su PRIMER USO REAL. El patrón outbox de notificaciones por email
+--   usa pg_net como "teléfono" de la base hacia la Edge Function despachadora:
+--   el trigger de encolado (empujón inmediato) y el job pg_cron de respaldo
+--   invocarán `net.http_post(...)` contra `dispatch-notifications` → el mail
+--   sale sin latencia. Esto mantiene todo el sistema de notificaciones dentro
+--   de la base, junto a los datos, en vez de partir la lógica entre
+--   Postgres / Vercel / React.
+--
+-- ALCANCE DE ESTA TARJETA (F09.1):
+--   Acá pg_net SOLO se INSTALA. NINGÚN `net.http_post` se cablea todavía:
+--   el empujón HTTP del trigger/cron se agrega en F09.5, cuando la Edge
+--   Function `dispatch-notifications` exista. Hasta entonces los triggers de
+--   la migración B solo ENCOLAN (INSERT en la cola); las filas quedan
+--   `pending` y se procesarán cuando el despachador entre.
+--
+-- VERIFICACIÓN (F09.1, criterio del DoD): `supabase db reset` local debe
+--   levantar pg_net limpio. Smoke: `select * from pg_extension where
+--   extname='pg_net'` → 1 fila.
+--
+-- Idempotente: CREATE EXTENSION IF NOT EXISTS (no-op si ya está instalada).
+-- Expand-only (no destructivo): solo agrega la extensión.
+-- =====================================================================
+
+CREATE EXTENSION IF NOT EXISTS pg_net;

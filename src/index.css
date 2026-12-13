@@ -1,0 +1,111 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    @apply border-slate-200;
+  }
+
+  body {
+    @apply bg-[#f1f5f9] text-slate-700 antialiased font-sans tracking-tight;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply text-slate-950 font-bold tracking-tight;
+  }
+
+  input,
+  textarea,
+  select,
+  button {
+    font-family: inherit;
+  }
+}
+
+@layer components {
+  /* ─── Sistema Tipográfico Unificado ────────────────────────────────
+     4 niveles semánticos. Usar SIEMPRE estas clases, nunca tamaños
+     ad-hoc como text-[10px], text-[9px], tracking-[0.2em], etc.
+  ──────────────────────────────────────────────────────────────────── */
+
+  /* Nivel 1 — Títulos de sección dentro de modales/cards */
+  .type-section {
+    @apply text-[11px] font-bold text-slate-400 tracking-wider;
+  }
+
+  /* Nivel 2 — Labels de campos de formulario y vista */
+  .type-label {
+    @apply text-[11px] font-semibold text-slate-400 tracking-tight;
+  }
+
+  /* Nivel 3 — Valores de datos (lo que lee el usuario) */
+  .type-value {
+    @apply text-sm font-medium text-slate-700 leading-snug;
+  }
+
+  /* Nivel 4 — Metadatos secundarios (email en cards, NHC, etc.) */
+  .type-meta {
+    @apply text-xs font-medium text-slate-400;
+  }
+}
+
+@layer utilities {
+  .glass {
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+  }
+
+  .gradient-brand {
+    background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+  }
+
+  .gradient-success {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  }
+
+  .gradient-amber {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  }
+
+  .gradient-purple {
+    background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+  }
+
+  .skeleton {
+    background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+    background-size: 200% 100%;
+    @apply animate-shimmer rounded-lg;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+/* Scrollbar custom (Invisible Global) */
+::-webkit-scrollbar {
+  display: none;
+}
+
+* {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+/* Calendar custom */
+.fc {
+  font-family: inherit !important;
+}
+
+/* Pill checkbox */
+.pill-checkbox-input:checked+.pill-label {
+  @apply bg-primary-500 text-white border-primary-500;
+}
